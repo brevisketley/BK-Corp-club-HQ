@@ -38,17 +38,27 @@ jobs:
 
           for worker in registry["workers"]:
               assert worker["state"] == "DISABLED"
+              assert worker["approvalRequired"] is True
               assert re.fullmatch(r"[0-9a-f]{40}", worker["pinnedCommit"])
               assert worker["secrets"]["valuesStoredInRepository"] is False
+              assert worker["healthCheck"]["configured"] is False
 
           for worker in external["workers"]:
               assert worker["enabled"] is False
-              assert worker["deploymentState"] == "FORKED_NOT_DEPLOYED"
+              assert worker["deploymentState"] == "FORKED_TESTED_NOT_DEPLOYED"
+              assert worker["executionMode"] in {"draft_only", "read_only_research"}
               assert re.fullmatch(r"[0-9a-f]{40}", worker["pinnedCommit"])
               assert worker["healthCheck"] is None
               assert worker["endpoint"] is None
 
-          print("HQ build and external-worker safety invariants passed.")
+          sellbird = next(w for w in external["workers"] if w["id"] == "sellbird")
+          assert any("No doctor" in restriction for restriction in sellbird["hardRestrictions"])
+          assert sellbird["defaultPermissions"]["sendEmail"] is False
+          assert sellbird["defaultPermissions"]["readMailbox"] is False
+          openjarvis = next(w for w in external["workers"] if w["id"] == "openjarvis")
+          assert openjarvis["defaultPermissions"]["shell"] is False
+          assert openjarvis["defaultPermissions"]["email"] is False
+          print("HQ worker registry, disabled-state, approval, no-doctor-outreach and least-privilege invariants passed.")
       - name: Validate installed skill capability map
         shell: python
         run: |
