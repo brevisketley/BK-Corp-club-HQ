@@ -41,3 +41,7 @@ These instructions apply to all changes in this repository. Follow the existing 
 - Workflow state, assignments, evidence, and approvals must be persisted and recoverable; distinguish proposed, in-progress, blocked, completed, and owner-approved states accurately.
 - Keep integration connection status truthful. Never represent an integration or agent action as successful unless the connected service confirms it.
 - Provide clear operational status, error recovery, and accessible dashboards without exposing secrets or sensitive customer data.
+
+
+## AI coding workflow
+- Follow `docs/AI_CODING_SOURCES.md` for source verification, applicable engineering skills, QA evidence, and safe delivery. Existing repository-specific security and owner approval rules remain mandatory.
